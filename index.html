@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis XV · Tatiana</title>
+<meta name="description" content="Sábado 13 de febrero de 2027 · 21 hs · Andorinha, Canning. ¡Te espero!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mis XV · Tatiana">
+<meta property="og:description" content="Sábado 13 de febrero de 2027 · 21 hs · Andorinha, Canning. ¡Te espero!">
+<meta property="og:image" content="__URL__/assets/og-tatiana.jpg">
+<meta property="og:url" content="__URL__/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b3318">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root { --verde: #2b3318; --tinta: #3a3d10; --dorado: #f0d48c; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; background: var(--verde); }
+  body { font-family: "EB Garamond", Georgia, serif; color: var(--tinta); }
+  main {
+    max-width: 480px; margin: 0 auto;
+    container-type: inline-size;
+    overflow: hidden;
+    background: var(--verde);
+  }
+
+  /* Tira continua: cada pieza entra fundida sobre el final de la anterior.
+     --monta = cuánto se superpone, --desde/--hasta = dónde ocurre el fundido */
+  .pieza { position: relative; line-height: 0; --monta: 10cqw; --desde: 0cqw; --hasta: 10cqw; }
+  .pieza > img { display: block; width: 100%; height: auto; }
+  .pieza + .pieza { margin-top: calc(-1 * var(--monta)); }
+  .pieza + .pieza > img {
+    -webkit-mask-image: linear-gradient(to bottom, transparent var(--desde), rgba(0,0,0,.5) calc((var(--desde) + var(--hasta)) / 2), #000 var(--hasta));
+    mask-image: linear-gradient(to bottom, transparent var(--desde), rgba(0,0,0,.5) calc((var(--desde) + var(--hasta)) / 2), #000 var(--hasta));
+  }
+  /* El estanque de Fecha es el mismo con el que empieza Cómo llegar: calzan exacto (348 px de 941) */
+  .pieza.llegar { --monta: 36.982cqw; --desde: 8cqw; --hasta: 30cqw; }
+  /* El sendero sigue de Cómo llegar a Dress code */
+  .pieza.dress { --monta: 34.4cqw; --desde: 3cqw; --hasta: 28cqw; }
+
+  .hot {
+    position: absolute; display: block; overflow: hidden;
+    cursor: pointer; background: transparent; border: 0; border-radius: 1.6cqw;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .hot:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+  .onda {
+    position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,236,180,.6), rgba(255,236,180,.2) 45%, transparent 70%);
+    pointer-events: none; animation: onda .7s ease-out forwards;
+  }
+  @keyframes onda { from { transform: scale(0); opacity: 1; } to { transform: scale(18); opacity: 0; } }
+
+  /* Invitados */
+  .inv-nombre {
+    position: absolute; left: 12%; right: 12%; top: 40%; height: 8.8%;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; line-height: 1.02;
+    font-family: "Great Vibes", cursive; font-size: 12cqw;
+  }
+  .inv-pases {
+    position: absolute; left: 46.07%; top: 62.35%;
+    transform: translate(-50%, -50%); line-height: 1;
+    font-size: 5.9cqw; font-variant-numeric: lining-nums;
+  }
+  .inv-pases.guest-places--singular { left: 48.2%; }
+
+  /* Cuenta regresiva */
+  .cd {
+    position: absolute; top: 48.86%;
+    transform: translate(-50%, -50%); line-height: 1;
+    font-size: 9.6cqw; font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* Raspadita: tapa solo el vidrio del espejo */
+  .espejo { position: absolute; left: 15.94%; top: 12.26%; width: 70.35%; height: 60.83%; }
+  .espejo canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    touch-action: none; cursor: grab;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    transition: opacity .9s ease;
+  }
+  .espejo.descubierto { pointer-events: none; }
+  .espejo.descubierto canvas { opacity: 0; }
+  /* Hasta descubrir la fecha, la invitación termina en el espejo */
+  body.date-locked .pieza.fecha ~ .pieza { display: none; }
+
+  /* Galería */
+  .galeria .foto {
+    position: absolute; padding: 1.5cqw; border: 0; cursor: zoom-in; line-height: 0;
+    background: #f6edd6; box-shadow: 0 0 0 .35cqw #c9a24e, 0 2cqw 5cqw rgba(40,44,14,.4);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .galeria .foto img { display: block; width: 100%; height: auto; }
+  .visor {
+    position: fixed; inset: 0; z-index: 95;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(22,28,12,.94);
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
+  }
+  .visor.abierto { opacity: 1; visibility: visible; }
+  .visor img { max-width: calc(100vw - 24px); max-height: calc(100vh - 130px); border: 5px solid #f6edd6; }
+  .visor button {
+    position: absolute; min-width: 48px; min-height: 48px; background: none; border: 0;
+    color: var(--dorado); font: 44px/1 "EB Garamond", Georgia, serif; cursor: pointer;
+  }
+  .visor .v-cerrar { top: max(8px, env(safe-area-inset-top)); right: 8px; }
+  .visor .v-ant { left: 12px; bottom: 12px; }
+  .visor .v-sig { right: 12px; bottom: 12px; }
+
+  /* Intro */
+  body.con-intro { overflow: hidden; }
+  .intro {
+    position: fixed; inset: 0; z-index: 80; overflow: hidden; background: var(--verde);
+    transition: opacity .9s ease, visibility 0s .9s;
+  }
+  .intro .lienzo {
+    position: absolute; left: 50%; top: 50%;
+    width: max(min(100vw, 480px), calc(100vh * 941 / 2036)); aspect-ratio: 941 / 2036;
+    transform: translate(-50%, -50%);
+    container-type: inline-size;
+  }
+  .intro .lienzo > img { display: block; width: 100%; height: 100%; }
+  .intro.abriendo { opacity: 0; visibility: hidden; pointer-events: none; }
+  .intro button {
+    position: absolute; left: 20%; width: 60%; aspect-ratio: 534 / 102;
+    background: url(assets/boton.webp) center / 100% 100% no-repeat; border: 0; overflow: hidden;
+    font-family: inherit; font-size: 3.9cqw; letter-spacing: .06em; color: #f6dc9c;
+    text-shadow: 0 .2cqw .5cqw rgba(20,26,8,.7);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 1cqw 2cqw rgba(20,26,8,.45));
+  }
+
+  /* Mariposas (misma lógica que Isabella) */
+  .mariposa {
+    position: fixed; left: 0; top: 0; z-index: 45; pointer-events: none;
+    opacity: 0; transform-origin: 50% 75%; transition: opacity .7s ease;
+    filter: drop-shadow(0 4px 3px rgba(30,36,14,.35)); will-change: transform, opacity;
+  }
+  .mariposa.visible { opacity: 1; }
+  .mariposa.visible.se-va { opacity: 0; transition: opacity 1.4s ease; }
+  .mariposa img { display: block; width: 100%; height: auto; transform-origin: 50% 55%; animation: aleteo .34s ease-in-out infinite; }
+  .mariposa.posada img { animation: descanso 3.2s ease-in-out infinite; }
+  @keyframes aleteo { 0%, 100% { transform: perspective(90px) rotateY(0) scaleX(1); } 50% { transform: perspective(90px) rotateY(62deg) scaleX(.42); } }
+  @keyframes descanso { 0%, 80%, 100% { transform: perspective(90px) rotateY(0) scaleX(1); } 35%, 50% { transform: perspective(90px) rotateY(55deg) scaleX(.5); } }
+
+  /* Columpio: cuelga de las ramas y se hamaca apenas */
+  .columpio {
+    position: absolute; left: 13.815%; top: 14.354%; width: 74.389%;
+    pointer-events: none; transform-origin: 50% 0;
+    animation: hamaca 3.4s ease-in-out infinite alternate paused;
+  }
+  .columpio img { display: block; width: 100%; height: auto; }
+  .a-la-vista .columpio { animation-play-state: running; }
+  @keyframes hamaca { from { transform: skewX(-.75deg); } to { transform: skewX(.75deg); } }
+
+  /* Luciérnagas */
+  .luciernagas { position: absolute; inset: 11% 0 9%; pointer-events: none; overflow: hidden; }
+  .luciernagas i { position: absolute; display: block; animation: vuelo 12s ease-in-out infinite alternate paused; }
+  .luciernagas b {
+    display: block; width: 100%; aspect-ratio: 1; background: url(assets/luciernaga.webp) center / contain no-repeat;
+    opacity: 0; animation: titila 4s ease-in-out infinite paused;
+  }
+  .a-la-vista .luciernagas i, .a-la-vista .luciernagas b { animation-play-state: running; }
+  @keyframes vuelo {
+    0% { transform: translate(0, 0); } 35% { transform: translate(var(--x1), var(--y1)); }
+    70% { transform: translate(var(--x2), var(--y2)); } 100% { transform: translate(var(--x3), var(--y3)); }
+  }
+  @keyframes titila { 0%, 100% { opacity: 0; } 30% { opacity: 1; } 50% { opacity: .55; } 68% { opacity: .95; } }
+
+  /* Modales */
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(22,28,12,.72);
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
+  }
+  .modal.abierto { opacity: 1; visibility: visible; }
+  .tarjeta { position: relative; width: min(100%, 400px, calc(100vh - 32px)); line-height: 0; filter: drop-shadow(0 14px 30px rgba(0,0,0,.45)); }
+  .tarjeta img { width: 100%; height: auto; display: block; }
+  .tarjeta .hot { border-radius: 8px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; z-index: 60;
+    transform: translate(-50%, 20px);
+    width: max-content; max-width: calc(100vw - 32px); text-align: center;
+    background: var(--verde); color: var(--dorado);
+    border: 1px solid rgba(240,212,140,.6); border-radius: 8px;
+    padding: 10px 20px; font-size: 18px; line-height: 1.3;
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+  }
+  .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+  .btn-musica {
+    position: fixed; z-index: 40;
+    right: max(16px, calc(50vw - 224px)); bottom: max(16px, env(safe-area-inset-bottom));
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid rgba(240,212,140,.7); background: rgba(43,51,24,.85); color: var(--dorado);
+    font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .btn-musica[hidden] { display: none; }
+  .btn-musica.pausada { opacity: .6; text-decoration: line-through; }
+
+  @media (prefers-reduced-motion: reduce) { .onda { animation: none; opacity: 0; } .columpio { animation: none; } .luciernagas { display: none; } }
+</style>
+</head>
+<body class="con-intro date-locked">
+
+<div class="intro" id="intro">
+  <div class="lienzo">
+    <img src="assets/00-intro.jpg" width="941" height="2036" alt="Mis XV · Tatiana">
+    <button id="conMusica" style="top:54.5%">INGRESAR CON MÚSICA</button>
+    <button id="sinMusica" style="top:60.8%">INGRESAR SIN MÚSICA</button>
+  </div>
+</div>
+
+<main>
+
+  <section data-luciernagas class="pieza" data-letras="490:350,460,540,600 570:300,420 655:350,700,770">
+    <img src="assets/01-portada.jpg" width="941" height="1672" alt="Mis XV · Tatiana">
+  </section>
+
+  <section class="pieza" data-letras="527:200,330,480,640,740 600:240,400,560,700">
+    <img id="img-invitados" src="assets/02-invitados.jpg" width="941" height="1672" alt="Esta invitación fue creada especialmente para vos">
+    <div class="inv-nombre"><span id="nombres-invitados"></span></div>
+    <div class="inv-pases" id="cantidad-lugares"></div>
+  </section>
+
+  <section data-pajaritos class="pieza" data-letras="595:200,330,500,640,740 680:150,350,560,760 765:110,300,520,800 850:100,300,500,700,840">
+    <img src="assets/03-frase.jpg" width="941" height="1672" alt="Hay momentos en la vida que son especiales por sí solos, pero compartirlos con las personas que quiero los vuelve inolvidables." loading="lazy">
+  </section>
+
+  <section data-luciernagas class="pieza" data-letras="270:200,330,480,620,800 700:172,374,576,779">
+    <img src="assets/04-cuenta.jpg" width="941" height="1672" alt="Falta muy poquito: días, horas, minutos y segundos" loading="lazy">
+    <div class="cd" id="cdDias" style="left:18.4%">00</div>
+    <div class="cd" id="cdHoras" style="left:39.8%">00</div>
+    <div class="cd" id="cdMin" style="left:61.3%">00</div>
+    <div class="cd" id="cdSeg" style="left:83.1%">00</div>
+  </section>
+
+  <section class="pieza fecha" data-letras="112:515 405:350,430,520,640 487:420,560 788:260,400,530,620,720">
+    <img src="assets/05-fecha.jpg" width="941" height="1672" alt="Sábado 13 de febrero de 2027, de 21:00 a 05:00 hs">
+    <a class="hot" id="calendario" href="tatiana-xv.ics" aria-label="Agregar al calendario"
+       style="left:27.5%; top:58%; width:50.5%; height:4.9%"></a>
+    <div class="espejo" id="espejo"><canvas tabindex="0" role="button" aria-label="Raspá el espejo para descubrir la fecha"></canvas></div>
+  </section>
+
+  <section data-pajaritos data-luciernagas class="pieza llegar" data-letras="340:260,400,490,620,690 418:230,330,450,560,680,770 567:350,480,590">
+    <img src="assets/06-llegar.jpg" width="941" height="1672" alt="Cómo llegar: Andorinha, Canning" loading="lazy">
+    <button class="hot" data-abre="modalLlegar" aria-label="Ver ubicación"
+       style="left:24.4%; top:65.5%; width:51.3%; height:5.3%"></button>
+  </section>
+
+  <section class="pieza dress" data-letras="573:290,360,520,640 640:220,330,480,600,730 845:250,400,560,680">
+    <img src="assets/07-dresscode.jpg" width="941" height="1672" alt="Dress code: elegante. Se reserva el color rosa." loading="lazy">
+  </section>
+
+  <section class="pieza galeria" data-letras="580:200,450,700 1590:180,480,760 2160:150,350 2220:600,800 2870:200,500,780">
+    <img src="assets/07b-galeria.jpg" width="941" height="3960" alt="" loading="lazy">
+    <button class="foto" style="left:15.94%; top:14.65%; width:68.01%; transform:rotate(-1.2deg)" aria-label="Ver foto en grande"><img src="assets/foto-1.jpg" width="854" height="1280" alt="Tatiana sonriendo, con vestido blanco de encaje" loading="lazy"></button>
+    <button class="foto" style="left:9.56%; top:40.15%; width:80.77%; transform:rotate(1deg)" aria-label="Ver foto en grande"><img src="assets/foto-2.jpg" width="1280" height="854" alt="Tatiana entre rosales, con vestido celeste" loading="lazy"></button>
+    <button class="foto" style="left:6.38%; top:54.55%; width:41.98%; transform:rotate(-1.6deg)" aria-label="Ver foto en grande"><img src="assets/foto-3.jpg" width="854" height="1280" alt="Tatiana apoyada en una baranda del jardín" loading="lazy"></button>
+    <button class="foto" style="left:51.65%; top:56.06%; width:41.98%; transform:rotate(1.6deg)" aria-label="Ver foto en grande"><img src="assets/foto-4.jpg" width="854" height="1280" alt="Tatiana entre flores de lavanda" loading="lazy"></button>
+    <button class="foto" style="left:9.56%; top:72.47%; width:80.77%; transform:rotate(-1deg)" aria-label="Ver foto en grande"><img src="assets/foto-5.jpg" width="1252" height="835" alt="Tatiana en la glorieta, rodeada de rosas" loading="lazy"></button>
+  </section>
+
+  <section data-pajaritos data-luciernagas class="pieza" data-letras="190:170,250,380,460,620,790 412:210,350,520,700 470:200,420,640">
+    <img src="assets/08-bloomkeep.jpg" width="941" height="1672" alt="BloomKeep: compartí tus fotos y reviví cada momento de esta noche" loading="lazy">
+    <a class="hot" data-link="bloomkeep" target="_blank" rel="noopener" aria-label="Abrir BloomKeep"
+       style="left:21.6%; top:81.8%; width:56.9%; height:6.3%"></a>
+  </section>
+
+  <section class="pieza" data-letras="268:230,380,560,630,720 415:150,330,520,700 485:330,480,610">
+    <img src="assets/09-musica.jpg" width="941" height="1672" alt="Música: ayudame a armar la playlist de esta noche" loading="lazy">
+    <a class="hot" data-link="playlist" target="_blank" rel="noopener" aria-label="Abrir playlist"
+       style="left:20.2%; top:34.8%; width:59.7%; height:6.4%"></a>
+  </section>
+
+  <section data-luciernagas class="pieza" data-letras="293:190,320,420,540,740 445:180,370,520,700 505:140,400,640,780">
+    <img src="assets/10-regalos.jpg" width="941" height="1672" alt="Regalos: tu presencia es mi mejor regalo, pero si querés hacerme un presente, acá te dejo mis datos" loading="lazy">
+    <button class="hot" data-abre="modalRegalos" aria-label="Ver datos para transferencia"
+       style="left:21.9%; top:39.6%; width:56.2%; height:7.1%"></button>
+  </section>
+
+  <section data-pajaritos class="pieza" data-letras="292:230,350,520,600,720 367:260,400,560,690 495:300,500,690 635:260,400,560,690 690:300,460,640">
+    <img src="assets/11-confirmacion.jpg" width="941" height="1672" alt="Confirmá tu asistencia. Tu lugar te espera. Podés confirmar hasta el 15 de enero de 2027." loading="lazy">
+    <div class="columpio" id="columpio"><img src="assets/11-columpio.webp" width="700" height="1100" alt="" loading="lazy"></div>
+    <a class="hot" id="boton-confirmar" href="#" aria-label="Confirmar asistencia"
+       style="left:21.4%; top:46.9%; width:57.3%; height:5.9%"></a>
+  </section>
+
+  <footer class="pieza" data-letras="312:400,700,1086,1450,1750">
+    <img src="assets/12-footer.jpg" width="2172" height="724" alt="Creado con mucho amor por Bloomdate" loading="lazy">
+    <a class="hot" data-link="whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp de Bloomdate" style="left:37.9%; top:46%; width:9%; height:30%"></a>
+    <a class="hot" data-link="instagram" target="_blank" rel="noopener" aria-label="Instagram de Bloomdate" style="left:46.9%; top:46%; width:6.2%; height:30%"></a>
+    <a class="hot" data-link="web" target="_blank" rel="noopener" aria-label="Web de Bloomdate" style="left:53.1%; top:46%; width:9%; height:30%"></a>
+  </footer>
+
+</main>
+
+<div class="modal" id="modalLlegar" role="dialog" aria-modal="true" aria-label="Cómo llegar">
+  <div class="tarjeta">
+    <img src="assets/06-llegar-modal.webp" width="735" height="675" alt="Cómo llegar a Andorinha, Canning. Elegí una opción.">
+    <button class="hot cerrar" aria-label="Cerrar" style="left:86%; top:1.5%; width:13%; height:14%"></button>
+    <a class="hot" data-link="maps" target="_blank" rel="noopener" aria-label="Google Maps" style="left:10.3%; top:47.4%; width:79.6%; height:12.3%"></a>
+    <a class="hot" data-link="waze" target="_blank" rel="noopener" aria-label="Waze" style="left:10.3%; top:63.6%; width:79.6%; height:12.6%"></a>
+    <button class="hot" id="copiarUbicacion" aria-label="Copiar ubicación" style="left:10.3%; top:80%; width:79.6%; height:12.7%"></button>
+  </div>
+</div>
+
+<div class="modal" id="modalRegalos" role="dialog" aria-modal="true" aria-label="Datos para transferencia">
+  <div class="tarjeta">
+    <img src="assets/10-regalos-modal.webp" width="756" height="741" alt="Alias: Tati.abatte. Titular: Tatiana Ailin Abatte.">
+    <button class="hot cerrar" aria-label="Cerrar" style="left:86%; top:0; width:14%; height:13%"></button>
+    <button class="hot" id="copiarAlias" aria-label="Copiar alias" style="left:18%; top:52.4%; width:64%; height:11.6%"></button>
+  </div>
+</div>
+
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Foto en grande">
+  <img id="visorImg" alt="">
+  <button class="v-cerrar" aria-label="Cerrar">&times;</button>
+  <button class="v-ant" aria-label="Foto anterior">&#8249;</button>
+  <button class="v-sig" aria-label="Foto siguiente">&#8250;</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<audio id="musica" src="assets/musica.m4a" loop preload="auto"></audio>
+<button class="btn-musica pausada" id="btnMusica" hidden aria-label="Reproducir música">&#9835;</button>
+
+<script>
+  // ===== Configuración =====
+  const EVENTO = new Date('2027-02-13T21:00:00-03:00');
+  const ALIAS = 'Tati.abatte';
+  const LINKS = {
+    maps:      'https://maps.app.goo.gl/VeBKiiD3avJqMAuH6?g_st=aw',
+    waze:      'https://www.waze.com/ul?ll=-34.8719894,-58.4883382&navigate=yes',
+    bloomkeep: 'https://app.bloomkeep.site/tatiana-15',
+    playlist:  'https://open.spotify.com/playlist/3FXp6kZOSw37TLYQUqnEPV?si=33sazAmHT36aRwUwpEFBqw&utm_source=whatsapp&pt=fccc24696eadf53f908b43fa03d544ca&pi=NA6nH8XCRZK-T',
+    whatsapp:  'https://wa.me/541140436324',
+    instagram: 'https://www.instagram.com/bloomdate.invitaciones/',
+    web:       'https://bloomdate-site.netlify.app/'
+  };
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll('[data-link]').forEach(a => { a.href = LINKS[a.dataset.link]; });
+
+  // ===== Avisos y copiar =====
+  let avisoT;
+  function avisar(texto) {
+    $('toast').textContent = texto;
+    $('toast').classList.add('visible');
+    clearTimeout(avisoT);
+    avisoT = setTimeout(() => $('toast').classList.remove('visible'), 2400);
+  }
+  async function copiar(texto, aviso) {
+    let ok = true;
+    try { await navigator.clipboard.writeText(texto); }
+    catch {
+      const t = document.createElement('textarea');
+      t.value = texto; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, texto.length);
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      t.remove();
+    }
+    avisar(ok ? aviso : texto);
+  }
+  $('copiarAlias').addEventListener('click', () => copiar(ALIAS, 'Alias copiado'));
+  $('copiarUbicacion').addEventListener('click', () => copiar('Andorinha, Canning ' + LINKS.maps, 'Ubicación copiada'));
+
+  // ===== Cuenta regresiva =====
+  function tick() {
+    const s = Math.max(0, Math.floor((EVENTO - Date.now()) / 1000));
+    const p = n => String(n).padStart(2, '0');
+    $('cdDias').textContent = p(Math.floor(s / 86400));
+    $('cdHoras').textContent = p(Math.floor(s / 3600) % 24);
+    $('cdMin').textContent = p(Math.floor(s / 60) % 60);
+    $('cdSeg').textContent = p(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ===== Calendario: Google Calendar en Android, archivo .ics en iPhone y compu =====
+  if (/Android/i.test(navigator.userAgent)) {
+    const a = $('calendario');
+    a.href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+      action: 'TEMPLATE', text: 'Mis XV de Tatiana', dates: '20270214T000000Z/20270214T080000Z',
+      location: 'Andorinha, Canning', details: 'Dress code: elegante. Se reserva el color rosa.\nCómo llegar: ' + LINKS.maps
+    });
+    a.target = '_blank'; a.rel = 'noopener';
+  }
+
+  // ===== Modales =====
+  let origen = null;
+  function cerrar() {
+    document.querySelectorAll('.modal.abierto').forEach(m => m.classList.remove('abierto'));
+    document.body.style.overflow = '';
+    if (origen) { origen.focus({ preventScroll: true }); origen = null; }
+  }
+  document.querySelectorAll('[data-abre]').forEach(b => b.addEventListener('click', () => {
+    origen = b;
+    $(b.dataset.abre).classList.add('abierto');
+    document.body.style.overflow = 'hidden';
+  }));
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => {
+    if (e.target === m || e.target.closest('.cerrar')) cerrar();
+  }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
+  // ===== Confirmación: el link real llega con ?invite=<token> =====
+  $('boton-confirmar').addEventListener('click', e => {
+    if (e.currentTarget.getAttribute('href') !== '#') return;
+    e.preventDefault();
+    avisar('Para confirmar, abrí la invitación desde tu link personal');
+  });
+
+  // ===== Brillo al tocar botones =====
+  document.querySelectorAll('.hot').forEach(b => b.addEventListener('pointerdown', e => {
+    const r = b.getBoundingClientRect(), o = document.createElement('span');
+    o.className = 'onda';
+    o.style.left = (e.clientX - r.left) + 'px'; o.style.top = (e.clientY - r.top) + 'px';
+    b.appendChild(o); setTimeout(() => o.remove(), 750);
+  }));
+
+  // ===== Intro y música =====
+  const audio = $('musica'), btnMusica = $('btnMusica');
+  // Pajaritos: solo en las secciones con data-pajaritos, entrando y saliendo de a poco
+  const VOLUMEN_PAJARITOS = 0.3;
+  const conPajaritos = new Set();
+  let ctxAudio = null, volPajaritos = null;
+  function ajustarPajaritos() {
+    if (!volPajaritos) return;
+    const ahora = ctxAudio.currentTime, g = volPajaritos.gain;
+    g.cancelScheduledValues(ahora);
+    g.setTargetAtTime(conPajaritos.size ? VOLUMEN_PAJARITOS : 0, ahora, 0.7);
+  }
+  function prepararPajaritos() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (ctxAudio) { ctxAudio.resume(); return; }
+    ctxAudio = new Ctx(); ctxAudio.resume();
+    fetch('assets/pajaritos.m4a').then(r => r.arrayBuffer())
+      .then(b => new Promise((ok, mal) => ctxAudio.decodeAudioData(b, ok, mal)))
+      .then(buffer => {
+        const fuente = ctxAudio.createBufferSource();
+        volPajaritos = ctxAudio.createGain(); volPajaritos.gain.value = 0;
+        fuente.buffer = buffer; fuente.loop = true;
+        fuente.connect(volPajaritos); volPajaritos.connect(ctxAudio.destination);
+        fuente.start(); ajustarPajaritos();
+      }).catch(() => {});
+  }
+  const oir = new IntersectionObserver(es => {
+    es.forEach(e => conPajaritos[e.isIntersecting ? 'add' : 'delete'](e.target));
+    ajustarPajaritos();
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('[data-pajaritos]').forEach(e => oir.observe(e));
+  function sonar() { audio.play().catch(() => {}); prepararPajaritos(); }
+  function entrar(conMusica) {
+    if (conMusica) sonar();
+    $('intro').classList.add('abriendo');
+    document.body.classList.remove('con-intro');
+    window.scrollTo(0, 0);
+    btnMusica.hidden = false;
+  }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  $('conMusica').addEventListener('click', () => entrar(true));
+  $('sinMusica').addEventListener('click', () => entrar(false));
+  btnMusica.addEventListener('click', () => { if (audio.paused) sonar(); else audio.pause(); });
+  audio.addEventListener('play', () => { btnMusica.classList.remove('pausada'); btnMusica.setAttribute('aria-label', 'Pausar música'); });
+  audio.addEventListener('pause', () => { if (ctxAudio) ctxAudio.suspend(); btnMusica.classList.add('pausada'); btnMusica.setAttribute('aria-label', 'Reproducir música'); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) audio.pause(); });
+
+  // ===== Luciérnagas (secciones con data-luciernagas) y columpio: solo se mueven cuando están a la vista =====
+  const azar = (a, b) => a + Math.random() * (b - a);
+  document.querySelectorAll('[data-luciernagas]').forEach(sec => {
+    const capa = document.createElement('div');
+    capa.className = 'luciernagas'; capa.setAttribute('aria-hidden', 'true');
+    for (let n = 0; n < 16; n++) {
+      const l = document.createElement('i'), luz = document.createElement('b');
+      // más cerca de los costados y de abajo, para no molestar la lectura
+      const costado = n % 3 !== 0, x = costado ? (n % 2 ? azar(2, 24) : azar(74, 94)) : azar(15, 82);
+      l.style.cssText = `left:${x}%; top:${costado ? azar(3, 94) : azar(55, 94)}%; width:${azar(7, 14)}cqw; animation-duration:${azar(9, 16)}s; animation-delay:${-azar(0, 16)}s;` +
+        [1, 2, 3].map(k => `--x${k}:${azar(-11, 11)}cqw; --y${k}:${azar(-13, 9)}cqw;`).join('');
+      luz.style.cssText = `animation-duration:${azar(3, 6)}s; animation-delay:${-azar(0, 6)}s;`;
+      l.appendChild(luz); capa.appendChild(l);
+    }
+    sec.querySelector('img').after(capa);
+  });
+  const ver = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('a-la-vista', e.isIntersecting)));
+  document.querySelectorAll('[data-luciernagas]').forEach(e => ver.observe(e));
+  ver.observe($('columpio').parentElement);
+
+  // ===== Visor de fotos =====
+  const visor = $('visor'), fotos = [...document.querySelectorAll('.galeria .foto img')];
+  let actual = 0;
+  function mostrar(i) {
+    actual = (i + fotos.length) % fotos.length;
+    $('visorImg').src = fotos[actual].src; $('visorImg').alt = fotos[actual].alt;
+  }
+  const cerrarVisor = () => { visor.classList.remove('abierto'); document.body.style.overflow = ''; };
+  fotos.forEach((f, i) => f.parentElement.addEventListener('click', () => {
+    mostrar(i); visor.classList.add('abierto'); document.body.style.overflow = 'hidden';
+  }));
+  visor.addEventListener('click', e => {
+    if (e.target.closest('.v-ant')) mostrar(actual - 1);
+    else if (e.target.closest('.v-sig')) mostrar(actual + 1);
+    else if (e.target !== $('visorImg')) cerrarVisor();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && visor.classList.contains('abierto')) cerrarVisor(); });
+  let toqueX = 0;
+  visor.addEventListener('touchstart', e => { toqueX = e.touches[0].clientX; }, { passive: true });
+  visor.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - toqueX;
+    if (Math.abs(dx) > 45) mostrar(actual + (dx < 0 ? 1 : -1));
+  });
+</script>
+
+<script src="assets/mariposas.js"></script>
+<script src="assets/raspadita.js"></script>
+<script src="assets/invitation-personalization.js"></script>
+</body>
+</html>
